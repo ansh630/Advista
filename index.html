@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advista | Digital Marketing Agency</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            margin: 0;
+            overflow-x: hidden;
+            background-color: #050505; /* Original Deep Black */
+            color: white;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: -1;
+            mask-image: linear-gradient(to bottom, black 85%, transparent 100%);
+        }
+
+        .scroll-content {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00ffff; }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+        .glass-card:hover {
+            background: rgba(0, 255, 255, 0.1);
+            border-color: rgba(0, 255, 255, 0.5);
+            transform: translateY(-5px);
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.2);
+        }
+
+        .neon-text {
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5), 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+        
+        /* Gradients - Reverted to Cool Tones */
+        .text-gradient-cyan {
+            background: linear-gradient(to right, #00ffff, #0088ff, #ffffff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .text-gradient-purple {
+            background: linear-gradient(to right, #d946ef, #a855f7, #6366f1);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 1s ease-out, transform 1s ease-out;
+        }
+        
+        .fade-in-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .profile-image-glow {
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3), inset 0 0 20px rgba(255, 0, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 3D Canvas Container -->
+    <div id="canvas-container"></div>
+
+    <!-- Scrollable Content -->
+    <div class="scroll-content">
+        
+        <!-- Navbar -->
+        <nav class="fixed w-full p-6 flex justify-between items-center z-50 mix-blend-difference text-white">
+            <div class="text-2xl font-bold tracking-widest neon-text">ADVISTA</div>
+            <div class="hidden md:flex space-x-8 text-sm uppercase tracking-widest font-bold">
+                <a href="#about" class="hover:text-cyan-400 transition-colors">About</a>
+                <a href="#services" class="hover:text-cyan-400 transition-colors">Services</a>
+                <a href="#founder" class="hover:text-cyan-400 transition-colors">Founder</a>
+                <a href="#contact" class="hover:text-cyan-400 transition-colors">Contact</a>
+            </div>
+            <button class="md:hidden text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+        </nav>
+
+        <!-- Section 1: Hero -->
+        <section class="h-screen flex flex-col justify-center items-center text-center px-4 relative">
+            <div class="z-10 fade-in-section visible">
+                <p class="text-cyan-400 tracking-[0.5em] text-xs md:text-sm mb-4 uppercase">Digital Marketing Agency</p>
+                <h1 class="text-6xl md:text-9xl font-bold mb-6 tracking-tighter leading-none text-gradient-cyan">
+                    ADVISTA
+                </h1>
+                <p class="text-gray-300 max-w-lg mx-auto mb-10 text-lg md:text-xl font-light">
+                    Navigating the galaxy of digital growth. Where strategy meets infinite creativity.
+                </p>
+                <div class="animate-bounce mt-10">
+                    <svg class="w-6 h-6 mx-auto text-cyan-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: About -->
+        <section id="about" class="min-h-screen flex items-center px-6 md:px-20 relative py-20">
+            <div class="max-w-3xl glass-panel p-10 rounded-2xl fade-in-section mx-auto md:mx-0">
+                <span class="text-cyan-500 font-bold tracking-widest uppercase mb-2 block text-xs">Who We Are</span>
+                <h2 class="text-4xl md:text-5xl font-bold mb-6">The Architects of<br><span class="text-gradient-purple">Digital Supremacy</span></h2>
+                <p class="text-lg text-gray-300 mb-6 leading-relaxed">
+                    Advista isn't just an agency; it's a launchpad. Born from a vision to elevate brands to their highest potential, we combine the precision of data science with the elegance of high-end design.
+                </p>
+                <p class="text-lg text-gray-300 leading-relaxed">
+                    We believe every brand has a universe to rule. Our mission is to provide you with the digital tools—through strategies that dominate search engines and creatives that captivate feeds.
+                </p>
+            </div>
+        </section>
+
+        <!-- Section 3: Services -->
+        <section id="services" class="min-h-screen flex flex-col justify-center px-6 md:px-20 relative py-20">
+            <div class="fade-in-section w-full max-w-6xl mx-auto">
+                <div class="text-center mb-16">
+                    <span class="text-purple-400 font-bold tracking-widest uppercase mb-2 block">Our Expertise</span>
+                    <h2 class="text-4xl md:text-6xl font-bold text-white">Services</h2>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- SMM -->
+                    <div class="glass-card p-8 rounded-xl">
+                        <div class="w-12 h-12 bg-gradient-to-br from-purple-600 to-indigo-900 rounded-lg mb-6 flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 text-cyan-100">Social Media Marketing</h3>
+                        <p class="text-gray-400 text-sm">Building communities that worship your brand. We manage your presence to create loyal subjects, not just followers.</p>
+                    </div>
+
+                    <!-- Meta Ads -->
+                    <div class="glass-card p-8 rounded-xl">
+                        <div class="w-12 h-12 bg-gradient-to-br from-blue-600 to-cyan-700 rounded-lg mb-6 flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 text-cyan-100">Meta Ads</h3>
+                        <p class="text-gray-400 text-sm">Precision targeting across Facebook and Instagram to turn passive scrollers into active buyers.</p>
+                    </div>
+
+                    <!-- Graphic Design -->
+                    <div class="glass-card p-8 rounded-xl">
+                        <div class="w-12 h-12 bg-gradient-to-br from-pink-600 to-rose-700 rounded-lg mb-6 flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 text-cyan-100">Graphic Design</h3>
+                        <p class="text-gray-400 text-sm">Visuals that demand attention. From logos to complete brand kits, we design your royal identity.</p>
+                    </div>
+
+                    <!-- Animated Videos -->
+                    <div class="glass-card p-8 rounded-xl">
+                        <div class="w-12 h-12 bg-gradient-to-br from-orange-500 to-red-600 rounded-lg mb-6 flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 text-cyan-100">Animated Videos</h3>
+                        <p class="text-gray-400 text-sm">Motion that mesmerizes. 2D and 3D animations that explain your product and enchant your audience.</p>
+                    </div>
+
+                    <!-- SEO -->
+                    <div class="glass-card p-8 rounded-xl">
+                        <div class="w-12 h-12 bg-gradient-to-br from-emerald-500 to-green-700 rounded-lg mb-6 flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 text-cyan-100">SEO Strategy</h3>
+                        <p class="text-gray-400 text-sm">Claim your throne on Google. We optimize your digital estate to ensure you reign supreme in search results.</p>
+                    </div>
+                    
+                    <!-- Analytics -->
+                    <div class="glass-card p-8 rounded-xl">
+                        <div class="w-12 h-12 bg-gradient-to-br from-gray-600 to-gray-800 rounded-lg mb-6 flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 text-cyan-100">Data Analytics</h3>
+                        <p class="text-gray-400 text-sm">We don't guess; we know. Detailed reporting to track your empire's expansion.</p>
+                    </div>
+
+                    <!-- Branding -->
+                    <div class="glass-card p-8 rounded-xl">
+                        <div class="w-12 h-12 bg-gradient-to-br from-yellow-500 to-amber-700 rounded-lg mb-6 flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 text-cyan-100">Brand Identity</h3>
+                        <p class="text-gray-400 text-sm">Crafting a voice and visual language that distinguishes your empire from the noise.</p>
+                    </div>
+
+                    <!-- Brand Promotion -->
+                    <div class="glass-card p-8 rounded-xl">
+                        <div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-700 rounded-lg mb-6 flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 text-cyan-100">Brand Promotion</h3>
+                        <p class="text-gray-400 text-sm">Strategic campaigns that elevate your brand's presence across digital and physical realms.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Founder -->
+        <section id="founder" class="h-screen flex items-center justify-center px-4 relative">
+            <div class="glass-panel p-8 md:p-12 rounded-3xl max-w-5xl w-full fade-in-section border-t border-cyan-500/30">
+                <div class="flex flex-col md:flex-row items-center gap-10">
+                    <!-- Image Placeholder -->
+                    <div class="relative group">
+                        <div class="absolute -inset-1 bg-gradient-to-r from-cyan-400 to-purple-600 rounded-full blur opacity-50 group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
+                        <div class="w-48 h-48 md:w-64 md:h-64 rounded-full overflow-hidden relative border-4 border-black profile-image-glow">
+                             <!-- Placeholder Image for Anshuman Mishra -->
+                            <img src="https://i.ibb.co/wrBj23G7/IMG-20240409-082741-848.webp" 
+                                 alt="Anshuman Mishra" 
+                                 class="w-full h-full object-cover object-top filter grayscale hover:grayscale-0 transition-all duration-500">
+                        </div>
+                    </div>
+                    
+                    <div class="text-center md:text-left flex-1">
+                        <span class="text-purple-400 font-bold tracking-widest uppercase mb-2 block">The Visionary</span>
+                        <h2 class="text-4xl md:text-5xl font-bold text-white mb-2">Anshuman Mishra</h2>
+                        <p class="text-cyan-500 text-xl mb-6 font-light italic">Founder & CEO</p>
+                        <p class="text-gray-300 leading-relaxed mb-6">
+                            "In the digital galaxy, visibility is the only currency. At Advista, we don't just market brands; we build legacies. Our goal is to take your vision and amplify it across the infinite digital spectrum."
+                        </p>
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Signature_sample.svg/1200px-Signature_sample.svg.png" alt="Signature" class="h-10 opacity-60 mx-auto md:mx-0 filter invert">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Growth Stats -->
+        <section class="min-h-[80vh] flex items-center justify-center px-4 relative">
+             <div class="text-center max-w-4xl fade-in-section">
+                <span class="text-gray-500 font-bold tracking-widest uppercase mb-4 block">Our Impact</span>
+                <h2 class="text-5xl md:text-6xl font-bold mb-12">Interstellar Growth</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
+                    <div class="glass-panel p-6 rounded-xl">
+                        <h3 class="text-2xl font-bold mb-2 text-cyan-400">+250%</h3>
+                        <p class="text-sm text-gray-400">Average ROI for our enterprise clients.</p>
+                    </div>
+                    <div class="glass-panel p-6 rounded-xl">
+                        <h3 class="text-2xl font-bold mb-2 text-purple-400">50M+</h3>
+                        <p class="text-sm text-gray-400">Impressions across the galaxy.</p>
+                    </div>
+                    <div class="glass-panel p-6 rounded-xl">
+                        <h3 class="text-2xl font-bold mb-2 text-white">#1</h3>
+                        <p class="text-sm text-gray-400">Rated agency for immersive aesthetics.</p>
+                    </div>
+                </div>
+             </div>
+        </section>
+
+        <!-- Section 6: Contact -->
+        <section id="contact" class="h-screen flex flex-col justify-center items-center relative pb-20">
+            <div class="glass-panel p-10 rounded-3xl max-w-xl w-full mx-4 fade-in-section">
+                <h2 class="text-3xl font-bold mb-2 text-center">Join the Galaxy</h2>
+                <p class="text-center text-gray-400 mb-8">Ready to launch your brand?</p>
+                
+                <form class="space-y-4">
+                    <div>
+                        <input type="text" placeholder="Name" class="w-full bg-black/40 border border-cyan-900/50 rounded-lg p-4 focus:outline-none focus:border-cyan-500 text-white placeholder-gray-500 transition-colors">
+                    </div>
+                    <div>
+                        <input type="email" placeholder="Email" class="w-full bg-black/40 border border-cyan-900/50 rounded-lg p-4 focus:outline-none focus:border-cyan-500 text-white placeholder-gray-500 transition-colors">
+                    </div>
+                    <div>
+                        <textarea rows="4" placeholder="Your Vision" class="w-full bg-black/40 border border-cyan-900/50 rounded-lg p-4 focus:outline-none focus:border-cyan-500 text-white placeholder-gray-500 transition-colors"></textarea>
+                    </div>
+                    <button type="button" class="w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold py-4 rounded-lg uppercase tracking-widest transition-all transform hover:scale-[1.02] border border-cyan-500/20">
+                        Launch Mission
+                    </button>
+                </form>
+            </div>
+            
+            <footer class="absolute bottom-6 text-gray-600 text-sm">
+                &copy; 2026 Advista. Founder: Anshuman Mishra.
+            </footer>
+        </section>
+
+    </div>
+
+    <script>
+        // --- THREE.JS SETUP ---
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        // Fog for depth - Deep Black
+        scene.fog = new THREE.FogExp2(0x050505, 0.02);
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        // --- CREATE THE "INFINITE" PATH ---
+        const points = [];
+        // Extend path deeper for planets
+        for (let i = 0; i < 120; i++) { 
+            points.push(new THREE.Vector3(
+                Math.sin(i * 0.4) * 10, 
+                Math.cos(i * 0.2) * 10, 
+                i * -3                 
+            ));
+        }
+        const curve = new THREE.CatmullRomCurve3(points);
+
+        // --- TUBE GEOMETRY ---
+        const tubeGeometry = new THREE.TubeGeometry(curve, 400, 1.2, 8, false);
+        
+        // Initial Color: Cyan
+        const tubeMaterial = new THREE.MeshBasicMaterial({ 
+            color: 0x00ffff, 
+            wireframe: true,
+            transparent: true,
+            opacity: 0.15
+        });
+        const tubeMesh = new THREE.Mesh(tubeGeometry, tubeMaterial);
+        scene.add(tubeMesh);
+
+        // --- SOLAR SYSTEM (Planets) ---
+        const planetsGroup = new THREE.Group();
+        scene.add(planetsGroup);
+
+        // Function to create planets
+        function createPlanet(size, color, positionPercent, offsetRadius, name) {
+            // Get position on curve
+            const point = curve.getPointAt(positionPercent);
+            
+            // Calculate a vector perpendicular to the curve (approx) to push planet out
+            const tangent = curve.getTangentAt(positionPercent);
+            const axis = new THREE.Vector3(0, 1, 0);
+            const normal = new THREE.Vector3().crossVectors(tangent, axis).normalize();
+            
+            // Random angle around the tube
+            const angle = Math.random() * Math.PI * 2;
+            const xOffset = Math.cos(angle) * offsetRadius;
+            const yOffset = Math.sin(angle) * offsetRadius;
+
+            // Geometry
+            const geometry = new THREE.SphereGeometry(size, 32, 32);
+            
+            // Material - mixed wireframe/solid for sci-fi look
+            const material = new THREE.MeshBasicMaterial({ 
+                color: color, 
+                wireframe: true, // Keep it consistent with wireframe world
+                transparent: true,
+                opacity: 0.6
+            });
+            
+            // Inner Core (solid)
+            const coreGeo = new THREE.SphereGeometry(size * 0.8, 16, 16);
+            const coreMat = new THREE.MeshBasicMaterial({ color: color, transparent:true, opacity:0.3 });
+            const core = new THREE.Mesh(coreGeo, coreMat);
+            
+            const planet = new THREE.Mesh(geometry, material);
+            planet.add(core); // Add core to planet
+
+            // Position relative to curve point
+            planet.position.copy(point).add(new THREE.Vector3(xOffset, yOffset, 0));
+            
+            // Add Saturn Ring if needed
+            if (name === 'Saturn') {
+                const ringGeo = new THREE.RingGeometry(size * 1.4, size * 2, 32);
+                const ringMat = new THREE.MeshBasicMaterial({ color: color, side: THREE.DoubleSide, transparent: true, opacity: 0.4 });
+                const ring = new THREE.Mesh(ringGeo, ringMat);
+                ring.rotation.x = Math.PI / 2;
+                ring.rotation.y = 0.2;
+                planet.add(ring);
+            }
+
+            planetsGroup.add(planet);
+            return planet;
+        }
+
+        // Add Planets along the path (0.0 to 1.0 along curve)
+        const planets = [];
+        planets.push(createPlanet(8, 0xffaa00, 0.02, 25, 'Sun'));       // Sun (Start)
+        planets.push(createPlanet(1, 0xaaaaaa, 0.15, 12, 'Mercury'));  // Mercury
+        planets.push(createPlanet(1.5, 0xffcc00, 0.25, 15, 'Venus'));  // Venus
+        planets.push(createPlanet(1.6, 0x0000ff, 0.35, 14, 'Earth'));  // Earth
+        planets.push(createPlanet(1.2, 0xff0000, 0.45, 16, 'Mars'));   // Mars
+        planets.push(createPlanet(5, 0xd2b48c, 0.60, 25, 'Jupiter'));  // Jupiter
+        planets.push(createPlanet(4, 0xe6e600, 0.75, 22, 'Saturn'));   // Saturn
+        planets.push(createPlanet(3, 0x00ffff, 0.85, 20, 'Uranus'));   // Uranus
+        planets.push(createPlanet(3, 0x00008b, 0.92, 18, 'Neptune'));  // Neptune
+
+
+        // --- PARTICLES (Stars) ---
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlesCount = 2000;
+        const posArray = new Float32Array(particlesCount * 3);
+        const colorArray = new Float32Array(particlesCount * 3);
+
+        const color1 = new THREE.Color(0x00ffff); // Cyan
+        const color2 = new THREE.Color(0xff00ff); // Magenta
+        const color3 = new THREE.Color(0xffffff); // White
+
+        for(let i = 0; i < particlesCount * 3; i+=3) {
+            posArray[i] = (Math.random() - 0.5) * 50;     
+            posArray[i+1] = (Math.random() - 0.5) * 50;   
+            posArray[i+2] = (Math.random() - 0.5) * 300;  
+
+            // Mix colors
+            const choice = Math.random();
+            let chosenColor = choice > 0.6 ? color1 : (choice > 0.3 ? color2 : color3);
+            
+            colorArray[i] = chosenColor.r;
+            colorArray[i+1] = chosenColor.g;
+            colorArray[i+2] = chosenColor.b;
+        }
+
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        particlesGeometry.setAttribute('color', new THREE.BufferAttribute(colorArray, 3));
+
+        const particlesMaterial = new THREE.PointsMaterial({
+            size: 0.08,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.8,
+            blending: THREE.AdditiveBlending
+        });
+        const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particlesMesh);
+
+        // --- ANIMATION STATE ---
+        let scrollPercent = 0;
+        
+        // --- SCROLL HANDLING ---
+        function updateScroll() {
+            const scrollY = window.scrollY;
+            const docHeight = document.body.scrollHeight - window.innerHeight;
+            scrollPercent = scrollY / docHeight;
+        }
+        window.addEventListener('scroll', updateScroll);
+
+        // --- ANIMATION LOOP ---
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // 1. Camera Movement
+            const t = scrollPercent; 
+            const safeT = Math.min(Math.max(t, 0), 0.96); // Go slightly further
+            
+            const pos = curve.getPointAt(safeT);
+            const lookAtPos = curve.getPointAt(Math.min(safeT + 0.03, 0.99));
+
+            // Smoothly move camera
+            camera.position.lerp(pos, 0.05);
+            camera.lookAt(lookAtPos);
+
+            // 2. Rotation
+            tubeMesh.rotation.z += 0.0005;
+            particlesMesh.rotation.z -= 0.0002;
+            
+            // 3. Planet Rotation
+            planetsGroup.children.forEach(planet => {
+                planet.rotation.y += 0.005;
+                planet.rotation.x += 0.002;
+            });
+
+            // 4. Color Shift (Subtle Cyan -> Magenta)
+            const cCyan = new THREE.Color(0x00ffff);
+            const cMagenta = new THREE.Color(0xff00ff);
+            
+            const shift = (Math.sin(scrollPercent * Math.PI) + 1) / 2;
+            tubeMaterial.color.lerpColors(cCyan, cMagenta, shift * 0.5);
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // --- RESIZE ---
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // --- TEXT REVEAL ---
+        const observerOptions = { threshold: 0.1 };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in-section').forEach(section => {
+            observer.observe(section);
+        });
+
+    </script>
+</body>
+</html>
