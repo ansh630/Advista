@@ -122,6 +122,50 @@ async function handleContact(req, res) {
   }
 }
 
+async function handleCsvDownload(req, res) {
+  const requestUrl = new URL(req.url, `http://${req.headers.host}`);
+  const adminToken = process.env.ADMIN_TOKEN;
+
+  if (!adminToken) {
+    return sendJson(res, 503, {
+      ok: false,
+      message: "CSV download is not configured. Set ADMIN_TOKEN in your hosting environment."
+    });
+  }
+
+  if (requestUrl.searchParams.get("token") !== adminToken) {
+    return sendJson(res, 401, {
+      ok: false,
+      message: "Invalid token."
+    });
+  }
+
+  try {
+    const file = await fs.readFile(SUBMISSIONS_CSV_FILE);
+    res.writeHead(200, {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="advista-submissions.csv"',
+      "Content-Length": file.length
+    });
+    res.end(file);
+  } catch (error) {
+    if (error.code === "ENOENT") {
+      const emptyCsv = `${CSV_COLUMNS.join(",")}\n`;
+      res.writeHead(200, {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": 'attachment; filename="advista-submissions.csv"',
+        "Content-Length": Buffer.byteLength(emptyCsv)
+      });
+      return res.end(emptyCsv);
+    }
+
+    return sendJson(res, 500, {
+      ok: false,
+      message: "Could not read submissions."
+    });
+  }
+}
+
 async function serveStatic(req, res) {
   const requestUrl = new URL(req.url, `http://${req.headers.host}`);
   const pathname = decodeURIComponent(requestUrl.pathname);
@@ -147,6 +191,11 @@ async function serveStatic(req, res) {
 const server = http.createServer((req, res) => {
   if (req.method === "POST" && req.url === "/api/contact") {
     handleContact(req, res);
+    return;
+  }
+
+  if (req.method === "GET" && req.url.startsWith("/api/submissions.csv")) {
+    handleCsvDownload(req, res);
     return;
   }
 
