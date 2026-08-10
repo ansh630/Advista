@@ -287,19 +287,20 @@
                 <h2 class="text-3xl font-bold mb-2 text-center">Join the Galaxy</h2>
                 <p class="text-center text-gray-400 mb-8">Ready to launch your brand?</p>
                 
-                <form class="space-y-4">
+                <form id="contact-form" class="space-y-4">
                     <div>
-                        <input type="text" placeholder="Name" class="w-full bg-black/40 border border-cyan-900/50 rounded-lg p-4 focus:outline-none focus:border-cyan-500 text-white placeholder-gray-500 transition-colors">
+                        <input name="name" type="text" placeholder="Name" autocomplete="name" required class="w-full bg-black/40 border border-cyan-900/50 rounded-lg p-4 focus:outline-none focus:border-cyan-500 text-white placeholder-gray-500 transition-colors">
                     </div>
                     <div>
-                        <input type="email" placeholder="Email" class="w-full bg-black/40 border border-cyan-900/50 rounded-lg p-4 focus:outline-none focus:border-cyan-500 text-white placeholder-gray-500 transition-colors">
+                        <input name="email" type="email" placeholder="Email" autocomplete="email" required class="w-full bg-black/40 border border-cyan-900/50 rounded-lg p-4 focus:outline-none focus:border-cyan-500 text-white placeholder-gray-500 transition-colors">
                     </div>
                     <div>
-                        <textarea rows="4" placeholder="Your Vision" class="w-full bg-black/40 border border-cyan-900/50 rounded-lg p-4 focus:outline-none focus:border-cyan-500 text-white placeholder-gray-500 transition-colors"></textarea>
+                        <textarea name="message" rows="4" placeholder="Your Vision" required class="w-full bg-black/40 border border-cyan-900/50 rounded-lg p-4 focus:outline-none focus:border-cyan-500 text-white placeholder-gray-500 transition-colors"></textarea>
                     </div>
-                    <button type="button" class="w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold py-4 rounded-lg uppercase tracking-widest transition-all transform hover:scale-[1.02] border border-cyan-500/20">
+                    <button id="contact-submit" type="submit" class="w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold py-4 rounded-lg uppercase tracking-widest transition-all transform hover:scale-[1.02] border border-cyan-500/20 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100">
                         Launch Mission
                     </button>
+                    <p id="contact-status" class="min-h-6 text-center text-sm text-gray-400" role="status" aria-live="polite"></p>
                 </form>
             </div>
             
@@ -521,6 +522,52 @@
 
         document.querySelectorAll('.fade-in-section').forEach(section => {
             observer.observe(section);
+        });
+
+        // --- CONTACT FORM ---
+        const contactForm = document.getElementById('contact-form');
+        const contactSubmit = document.getElementById('contact-submit');
+        const contactStatus = document.getElementById('contact-status');
+
+        contactForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const formData = new FormData(contactForm);
+            const payload = {
+                name: formData.get('name'),
+                email: formData.get('email'),
+                message: formData.get('message')
+            };
+
+            contactSubmit.disabled = true;
+            contactSubmit.textContent = 'Sending...';
+            contactStatus.textContent = '';
+            contactStatus.className = 'min-h-6 text-center text-sm text-gray-400';
+
+            try {
+                const response = await fetch('/api/contact', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message || 'Please try again.');
+                }
+
+                contactForm.reset();
+                contactStatus.textContent = result.message;
+                contactStatus.className = 'min-h-6 text-center text-sm text-cyan-300';
+            } catch (error) {
+                contactStatus.textContent = error.message || 'Something went wrong. Please try again.';
+                contactStatus.className = 'min-h-6 text-center text-sm text-red-300';
+            } finally {
+                contactSubmit.disabled = false;
+                contactSubmit.textContent = 'Launch Mission';
+            }
         });
 
     </script>

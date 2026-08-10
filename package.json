@@ -1,0 +1,13 @@
+{
+  "name": "advista-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Advista agency website with contact form backend",
+  "scripts": {
+    "export:csv": "node scripts/export-submissions-csv.js",
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
